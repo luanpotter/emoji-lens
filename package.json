@@ -1,6 +1,6 @@
 {
 	"name": "emoji-lens",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "Type-safe and customizable emoji search by keyword engine, using emojilib and match-sorter.",
 	"keywords": [
 		"emoji",
