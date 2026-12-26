@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 const ROOT = join(import.meta.dir, '..');
 
-const CHECKS = ['lint', 'type-check', 'test', 'markdown', 'prettier:check'];
+const CHECKS = ['lint', 'type-check', 'test', 'markdown', 'prettier:check', 'no-yaml'];
 const FIXES = ['lint:fix', 'markdown:fix', 'prettier:fix'];
 
 /** Runs a package.json script, printing its output only if it fails. Returns whether it passed. */

@@ -44,6 +44,7 @@
 		"prettier:fix": "prettier --write . --ignore-path .gitignore",
 		"markdown": "markdownlint '**/*.md' --config .github/markdownlint.json --ignore-path .gitignore --ignore node_modules",
 		"markdown:fix": "bun run markdown --fix",
+		"no-yaml": "! find . -name node_modules -prune -o -name '*.yaml' -print | grep .",
 		"check:package": "bun scripts/check-package.ts",
 		"prepack": "bun run build"
 	},
