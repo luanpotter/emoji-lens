@@ -32,8 +32,7 @@
 	"types": "./dist/index.d.ts",
 	"files": [
 		"dist",
-		"src",
-		"!src/**/*.test.ts"
+		"src"
 	],
 	"scripts": {
 		"build": "rm -rf dist/ && tsc --project tsconfig.build.json",

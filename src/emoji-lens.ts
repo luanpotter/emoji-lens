@@ -1,0 +1,90 @@
+import { matchSorter, rankings } from 'match-sorter';
+
+import type { Emoji, EmojiString } from './emoji.js';
+import { EMOJILIB_EMOJIS } from './emojilib.js';
+import { toEmoji, toEntry, toKey, type Entry } from './entry.js';
+
+/** How to customize the list of an {@link EmojiLens}. */
+export interface EmojiLensOptions {
+	/** Names, by emoji. Registers or overrides emojis from the emojilib list. */
+	overrides?: Record<EmojiString, string>;
+	/**
+	 * Keywords to add, by emoji, including any in `overrides`.
+	 * Throws if an emoji is not registered.
+	 */
+	extraKeywords?: Record<EmojiString, string[]>;
+	/**
+	 * How many emojis each search returns at most, unless it sets its own `limit`.
+	 * Defaults to 10.
+	 */
+	defaultLimit?: number;
+}
+
+/** How to customize a single {@link EmojiLens.search}. */
+export interface SearchOptions {
+	/** How many emojis to return at most. Defaults to the `defaultLimit` of the lens. */
+	limit?: number;
+}
+
+/**
+ * Earlier keys win when two emojis match equally well.
+ * `nameWords` puts a whole word in the name above an equal match in the keywords, e.g. 🌲 above 🍃 for "tree".
+ */
+const SEARCH_KEYS = ['key', 'name', 'nameWords', 'keywords'] satisfies (keyof Entry)[];
+
+/**
+ * A searchable list of emojis.
+ *
+ * @example
+ * ```ts
+ * const lens = new EmojiLens({ extraKeywords: { '🦤': ['kiwi'] } });
+ * lens.search('tree', { limit: 3 }).map(({ emoji }) => emoji); // ['🌲', '🌳', '🌴']
+ * ```
+ */
+export class EmojiLens {
+	private readonly entries: Map<string, Entry>;
+	private readonly defaultLimit: number;
+
+	constructor({ overrides = {}, extraKeywords = {}, defaultLimit = 10 }: EmojiLensOptions = {}) {
+		this.defaultLimit = defaultLimit;
+		this.entries = new Map(EMOJILIB_EMOJIS.map(toEntry).map(entry => [entry.key, entry]));
+
+		for (const [emoji, name] of Object.entries(overrides)) {
+			const entry = toEntry({ emoji, keywords: [], ...this.find(emoji), name });
+			this.entries.set(entry.key, entry);
+		}
+
+		for (const [emoji, keywords] of Object.entries(extraKeywords)) {
+			const entry = this.entries.get(toKey(emoji));
+			if (!entry) {
+				throw new Error(`Cannot add keywords to unknown emoji '${emoji}'. To register it, use overrides.`);
+			}
+			this.entries.set(entry.key, toEntry({ ...entry, keywords: [...entry.keywords, ...keywords] }));
+		}
+	}
+
+	/** All emojis in the list. */
+	get emojis(): Emoji[] {
+		return [...this.entries.values()].map(toEmoji);
+	}
+
+	/** Finds emojis by name, keyword, or the emoji itself, best matches first. An empty query finds nothing. */
+	search(query: string, { limit = this.defaultLimit }: SearchOptions = {}): Emoji[] {
+		const text = toKey(query);
+		if (!text) {
+			return [];
+		}
+		const matches = matchSorter([...this.entries.values()], text, {
+			keys: SEARCH_KEYS,
+			// drops weaker matches, such as the middle of a word
+			threshold: rankings.WORD_STARTS_WITH,
+		});
+		return matches.slice(0, limit).map(toEmoji);
+	}
+
+	/** Looks up a single emoji, with or without variation selectors. */
+	find(emoji: EmojiString): Emoji | undefined {
+		const entry = this.entries.get(toKey(emoji));
+		return entry && toEmoji(entry);
+	}
+}
