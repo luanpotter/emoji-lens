@@ -87,6 +87,21 @@ describe('extraKeywords', () => {
 	});
 });
 
+describe('useDefaultExtras', () => {
+	const extraKeywords = { '🌲': ['taiga'] };
+
+	it('keeps the default extras when adding others', () => {
+		const lens = new EmojiLens({ extraKeywords });
+		expect(lens.find('🌲')?.keywords).toEqual(expect.arrayContaining(['forest', 'taiga']));
+	});
+
+	it('leaves out only the default extras when false', () => {
+		const lens = new EmojiLens({ extraKeywords, useDefaultExtras: false });
+		expect(lens.search('forest')).toEqual([]);
+		expect(lens.find('🌲')?.keywords).toContain('taiga');
+	});
+});
+
 describe('overrides', () => {
 	const overrides = { '🐉‍🔥': 'fire dragon' };
 

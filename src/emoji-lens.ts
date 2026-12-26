@@ -4,6 +4,7 @@ import { EmojiFilters, type EmojiFilter } from './emoji-filters.js';
 import type { Emoji, EmojiString } from './emoji.js';
 import { EMOJILIB_EMOJIS } from './emojilib.js';
 import { toEmoji, toEntry, toKey, type Entry } from './entry.js';
+import { DEFAULT_EXTRAS } from './extra-keywords.js';
 
 /** How to customize the list of an {@link EmojiLens}. */
 export interface EmojiLensOptions {
@@ -19,6 +20,11 @@ export interface EmojiLensOptions {
 	 * Throws if an emoji is not registered, or is excluded.
 	 */
 	extraKeywords?: Record<EmojiString, string[]>;
+	/**
+	 * Whether to include EmojiLens curated extra keywords, for general words that emojilib is missing, e.g. `forest` for 🌲.
+	 * Defaults to true. Either way, `extraKeywords` are added.
+	 */
+	useDefaultExtras?: boolean;
 	/**
 	 * How many emojis each search returns at most, unless it sets its own `limit`.
 	 * Defaults to 10.
@@ -55,12 +61,16 @@ export class EmojiLens {
 		exclude = Object.values(EmojiFilters),
 		overrides = {},
 		extraKeywords = {},
+		useDefaultExtras = true,
 		defaultLimit = 10,
 	}: EmojiLensOptions = {}) {
 		this.defaultLimit = defaultLimit;
 
-		const included = EMOJILIB_EMOJIS.filter(({ emoji }) => !exclude.some(isExcluded => isExcluded(emoji)));
-		this.entries = new Map(included.map(toEntry).map(entry => [entry.key, entry]));
+		const extras = useDefaultExtras ? DEFAULT_EXTRAS : {};
+		const entries = EMOJILIB_EMOJIS.filter(({ emoji }) => !exclude.some(isExcluded => isExcluded(emoji)))
+			.map(source => ({ ...source, keywords: [...source.keywords, ...(extras[source.emoji] ?? [])] }))
+			.map(toEntry);
+		this.entries = new Map(entries.map(entry => [entry.key, entry]));
 
 		for (const [emoji, name] of Object.entries(overrides)) {
 			const entry = toEntry({ emoji, keywords: [], ...this.find(emoji), name });
