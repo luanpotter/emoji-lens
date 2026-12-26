@@ -5,6 +5,7 @@ import type { Emoji, EmojiString } from './emoji.js';
 import { EMOJILIB_EMOJIS } from './emojilib.js';
 import { toEmoji, toEntry, toKey, type Entry } from './entry.js';
 import { DEFAULT_EXTRAS } from './extra-keywords.js';
+import { findByName } from './find-by-name.js';
 
 /** How to customize the list of an {@link EmojiLens}. */
 export interface EmojiLensOptions {
@@ -73,7 +74,7 @@ export class EmojiLens {
 		this.entries = new Map(entries.map(entry => [entry.key, entry]));
 
 		for (const [emoji, name] of Object.entries(overrides)) {
-			const entry = toEntry({ emoji, keywords: [], ...this.find(emoji), name });
+			const entry = toEntry({ emoji, keywords: [], ...this.findByEmoji(emoji), name });
 			this.entries.set(entry.key, entry);
 		}
 
@@ -106,8 +107,16 @@ export class EmojiLens {
 	}
 
 	/** Looks up a single emoji, with or without variation selectors. */
-	find(emoji: EmojiString): Emoji | undefined {
+	findByEmoji(emoji: EmojiString): Emoji | undefined {
 		const entry = this.entries.get(toKey(emoji));
 		return entry && toEmoji(entry);
+	}
+
+	/**
+	 * Looks up a single emoji by its exact name, ignoring case. Unlike `search`, it never returns a similar one.
+	 * Throws in the rare case that several share the name.
+	 */
+	findByName(name: string): Emoji | undefined {
+		return findByName(this.emojis, name);
 	}
 }

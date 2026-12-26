@@ -9,7 +9,7 @@ describe('DEFAULT_EXTRAS', () => {
 	const known = new Map<string, string[]>(Object.entries(emojilib));
 
 	it.each(Object.entries(DEFAULT_EXTRAS))('%s is found by %j', (emoji, keywords) => {
-		expect(lens.find(emoji)?.keywords).toEqual(expect.arrayContaining(keywords));
+		expect(lens.findByEmoji(emoji)?.keywords).toEqual(expect.arrayContaining(keywords));
 	});
 
 	// if this fails after updating emojilib, remove the words that it now has

@@ -42,8 +42,8 @@ describe('search', () => {
 describe('exclude', () => {
 	it('leaves out flags, gendered variations and families by default', () => {
 		const lens = new EmojiLens();
-		expect(['🇧🇷', '🧙‍♀️', '🧑‍🧑‍🧒'].filter(emoji => lens.find(emoji))).toEqual([]);
-		expect(['🏁', '🧙', '🧑‍🤝‍🧑'].filter(emoji => !lens.find(emoji))).toEqual([]);
+		expect(['🇧🇷', '🧙‍♀️', '🧑‍🧑‍🧒'].filter(emoji => lens.findByEmoji(emoji))).toEqual([]);
+		expect(['🏁', '🧙', '🧑‍🤝‍🧑'].filter(emoji => !lens.findByEmoji(emoji))).toEqual([]);
 	});
 
 	it('keeps the generic family', () => {
@@ -52,19 +52,19 @@ describe('exclude', () => {
 
 	it('only leaves out what was asked for', () => {
 		const lens = new EmojiLens({ exclude: [EmojiFilters.families, emoji => emoji === '🧙'] });
-		expect(['🧑‍🧑‍🧒', '🧙'].filter(emoji => lens.find(emoji))).toEqual([]);
-		expect(['🇧🇷', '🧙‍♀️'].filter(emoji => !lens.find(emoji))).toEqual([]);
+		expect(['🧑‍🧑‍🧒', '🧙'].filter(emoji => lens.findByEmoji(emoji))).toEqual([]);
+		expect(['🇧🇷', '🧙‍♀️'].filter(emoji => !lens.findByEmoji(emoji))).toEqual([]);
 	});
 
 	it('does not apply to overrides', () => {
-		expect(new EmojiLens({ overrides: { '🇧🇷': 'brazil' } }).find('🇧🇷')?.name).toBe('brazil');
+		expect(new EmojiLens({ overrides: { '🇧🇷': 'brazil' } }).findByEmoji('🇧🇷')?.name).toBe('brazil');
 	});
 });
 
 describe('extraKeywords', () => {
 	it('adds keywords, keeping the name and the other keywords', () => {
 		const lens = new EmojiLens({ extraKeywords: { '🦤': ['kiwi bird'] } });
-		const original = new EmojiLens().find('🦤');
+		const original = new EmojiLens().findByEmoji('🦤');
 		expect(lens.search('kiwi bird', { limit: 1 })).toEqual([
 			{ emoji: '🦤', name: 'dodo', keywords: [...(original?.keywords ?? []), 'kiwi bird'] },
 		]);
@@ -76,10 +76,10 @@ describe('extraKeywords', () => {
 
 	it('keeps names and keywords as written, and ignores case when searching', () => {
 		const lens = new EmojiLens({ overrides: { '🐍': 'Python' }, extraKeywords: { '🐍': ['Snake_Case'] } });
-		expect(lens.find('🐍')?.name).toBe('Python');
-		expect(lens.find('🐍')?.keywords).toContain('Snake_Case');
-		expect(lens.search('python', { limit: 1 })).toEqual([lens.find('🐍')]);
-		expect(lens.search('SNAKE_CASE', { limit: 1 })).toEqual([lens.find('🐍')]);
+		expect(lens.findByEmoji('🐍')?.name).toBe('Python');
+		expect(lens.findByEmoji('🐍')?.keywords).toContain('Snake_Case');
+		expect(lens.search('python', { limit: 1 })).toEqual([lens.findByEmoji('🐍')]);
+		expect(lens.search('SNAKE_CASE', { limit: 1 })).toEqual([lens.findByEmoji('🐍')]);
 	});
 
 	it.each(['🐉‍🔥', '🇧🇷'])('throws for %s, which is unknown or excluded', emoji => {
@@ -92,13 +92,13 @@ describe('useDefaultExtras', () => {
 
 	it('keeps the default extras when adding others', () => {
 		const lens = new EmojiLens({ extraKeywords });
-		expect(lens.find('🌲')?.keywords).toEqual(expect.arrayContaining(['forest', 'taiga']));
+		expect(lens.findByEmoji('🌲')?.keywords).toEqual(expect.arrayContaining(['forest', 'taiga']));
 	});
 
 	it('leaves out only the default extras when false', () => {
 		const lens = new EmojiLens({ extraKeywords, useDefaultExtras: false });
 		expect(lens.search('forest')).toEqual([]);
-		expect(lens.find('🌲')?.keywords).toContain('taiga');
+		expect(lens.findByEmoji('🌲')?.keywords).toContain('taiga');
 	});
 });
 
@@ -118,17 +118,38 @@ describe('overrides', () => {
 	it('renames emojis that are already in the list, keeping their keywords', () => {
 		const original = new EmojiLens();
 		const lens = new EmojiLens({ overrides: { '🦤': 'kiwi' } });
-		expect(lens.find('🦤')).toEqual({ ...original.find('🦤'), name: 'kiwi' });
+		expect(lens.findByEmoji('🦤')).toEqual({ ...original.findByEmoji('🦤'), name: 'kiwi' });
 		expect(lens.emojis).toHaveLength(original.emojis.length);
 	});
 });
 
-describe('find', () => {
+describe('findByEmoji', () => {
 	it('returns the emoji, or undefined for anything else', () => {
 		const lens = new EmojiLens();
-		expect(lens.find('\u{1F6E1}')?.emoji).toBe('🛡️');
-		expect(lens.find('tree')).toBeUndefined();
-		expect(lens.find('')).toBeUndefined();
+		expect(lens.findByEmoji('\u{1F6E1}')?.emoji).toBe('🛡️');
+		expect(lens.findByEmoji('tree')).toBeUndefined();
+		expect(lens.findByEmoji('')).toBeUndefined();
+	});
+});
+
+describe('findByName', () => {
+	it('returns the emoji with that exact name, ignoring case', () => {
+		const lens = new EmojiLens();
+		expect(lens.findByName('dodo')?.emoji).toBe('🦤');
+		expect(lens.findByName('Evergreen Tree')?.emoji).toBe('🌲');
+		expect(lens.findByName('tree')).toBeUndefined();
+		expect(lens.findByName('')).toBeUndefined();
+	});
+
+	it('uses the names from overrides', () => {
+		const lens = new EmojiLens({ overrides: { '🦤': 'Kiwi Bird' } });
+		expect(lens.findByName('kiwi bird')?.emoji).toBe('🦤');
+		expect(lens.findByName('dodo')).toBeUndefined();
+	});
+
+	it('throws when several emojis share the name', () => {
+		const lens = new EmojiLens({ overrides: { '🦤': 'bird', '🐧': 'Bird', '🐦': 'other' } });
+		expect(() => lens.findByName('bird')).toThrow(/Several emojis are named 'bird': .*🦤/u);
 	});
 });
 
@@ -138,7 +159,18 @@ describe('emojis', () => {
 	});
 
 	it('has names with spaces, not the underscores of emojilib', () => {
-		expect(new EmojiLens().find('😀')?.name).toBe('grinning face');
+		expect(new EmojiLens().findByEmoji('😀')?.name).toBe('grinning face');
+	});
+
+	// if this fails after updating emojilib, add the new ones to FIXED_NAMES
+	it('has no repeated names', () => {
+		const names = new EmojiLens({ exclude: [] }).emojis.map(({ name }) => name.toLowerCase());
+		expect(names.filter((name, index) => names.indexOf(name) !== index)).toEqual([]);
+	});
+
+	it('keeps the original name as a keyword when it is fixed', () => {
+		expect(new EmojiLens().findByEmoji('🤵')?.name).toBe('person in tuxedo');
+		expect(search('man in tuxedo', { limit: 1 })).toEqual(['🤵']);
 	});
 
 	it('returns copies, so changing them does not affect the lens', () => {

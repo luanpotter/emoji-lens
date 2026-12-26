@@ -20,8 +20,11 @@ const lens = new EmojiLens();
 lens.search('tree', { limit: 3 }).map(({ emoji }) => emoji);
 // > ['🌲', '🌳', '🌴']
 
-lens.find('🌲')?.name;
+lens.findByEmoji('🌲')?.name;
 // > 'evergreen tree'
+
+lens.findByName('dodo')?.emoji;
+// > '🦤'
 ```
 
 ## Customize
@@ -42,5 +45,15 @@ const lens = new EmojiLens({
   useDefaultExtras: false,
   // how many results to return, unless a search sets its own limit
   defaultLimit: 20,
+});
+```
+
+You can also use names instead of emojis:
+
+```ts
+import { EmojiLens, EmojiUtils } from 'emoji-lens';
+
+const lens = new EmojiLens({
+  extraKeywords: { [EmojiUtils.byName('dodo')]: ['kiwi'] },
 });
 ```
