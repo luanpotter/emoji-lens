@@ -7,6 +7,20 @@ import Layout from '../layouts/Layout.astro';
 
 const frontmatter = { title: 'emoji-lens', description: 'Type-safe and customizable emoji search.' };
 
+const GITHUB = 'https://github.com/luanpotter/emoji-lens';
+const NPM = 'https://www.npmjs.com/package/emoji-lens';
+
+const BADGES = [
+	{
+		name: 'CI',
+		image: 'github/actions/workflow/status/luanpotter/emoji-lens/ci.yml?branch=main&label=CI&',
+		href: `${GITHUB}/actions/workflows/ci.yml?query=branch%3Amain`,
+	},
+	{ name: 'types', image: 'npm/types/emoji-lens?', href: NPM },
+	{ name: 'license', image: 'npm/l/emoji-lens?', href: `${GITHUB}/blob/main/LICENSE` },
+	{ name: 'npm', image: 'npm/v/emoji-lens?', href: NPM },
+];
+
 const USAGE = `
 import { EmojiLens } from 'emoji-lens';
 
@@ -19,6 +33,16 @@ lens.search('tree', { limit: 3 }).map(({ emoji }) => emoji);
 
 <Layout frontmatter={frontmatter}>
 	<Fragment slot="title"><TypeScript style="color: #3178c6" /> {frontmatter.title}</Fragment>
+
+	<p>
+		{
+			BADGES.map(({ name, image, href }) => (
+				<>
+					<a href={href}><img src={`https://img.shields.io/${image}style=flat-square`} alt={name} /></a>{' '}
+				</>
+			))
+		}
+	</p>
 
 	<p>{frontmatter.description}</p>
 
@@ -40,7 +64,7 @@ lens.search('tree', { limit: 3 }).map(({ emoji }) => emoji);
 	<h2 id="getting-started">Getting Started</h2>
 	<div class="buttons">
 		<a href="guide/getting-started/" class="button accent">Read the Guide</a>
-		<a href="https://github.com/luanpotter/emoji-lens" class="button"><GitHub aria-hidden="true" /> GitHub</a>
-		<a href="https://www.npmjs.com/package/emoji-lens" class="button"><Npm aria-hidden="true" /> npm</a>
+		<a href={GITHUB} class="button"><GitHub aria-hidden="true" /> GitHub</a>
+		<a href={NPM} class="button"><Npm aria-hidden="true" /> npm</a>
 	</div>
 </Layout>
