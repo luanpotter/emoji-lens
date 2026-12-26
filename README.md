@@ -1,9 +1,5 @@
 # emoji-lens
 
-> [!NOTE]
->
-> Work in progress!
-
 Type-safe and customizable emoji search by keyword engine, using [emojilib](https://github.com/muan/emojilib) and
 [match-sorter](https://github.com/kentcdodds/match-sorter).
 
