@@ -1,4 +1,5 @@
 import emojilib from 'emojilib/dist/emoji-en-US.json' with { type: 'json' };
+import unicodeEmojis from 'unicode-emoji-json/data-by-emoji.json' with { type: 'json' };
 import { describe, expect, it } from 'vitest';
 
 import { EmojiFilters, EmojiLens, type EmojiLensOptions, type SearchOptions } from '../src/index.js';
@@ -20,6 +21,22 @@ describe('search', () => {
 
 	it('does not match in the middle of a word', () => {
 		expect(search('wolf')).toEqual(['🐺']);
+	});
+
+	it.each(["woman's sandal", 'woman’s sandal', 'womans sandal', 'WOMANS SANDAL'])('finds 👡 for %s', query => {
+		expect(search(query, { limit: 1 })).toEqual(['👡']);
+	});
+
+	it('ignores the punctuation between words', () => {
+		expect(search('upside down', { limit: 1 })).toEqual(['🙃']);
+		expect(search('upside-down', { limit: 1 })).toEqual(['🙃']);
+		expect(search('mrs claus', { limit: 1 })).toEqual(['🤶']);
+	});
+
+	it('finds emoticons and symbols, where punctuation matters', () => {
+		expect(search(":'(", { limit: 1 })).toEqual(['😢']);
+		expect(search('+1', { limit: 1 })).toEqual(['👍']);
+		expect(search('keycap *', { limit: 1 })).toEqual(['*️⃣']);
 	});
 
 	it('finds the emoji itself, with or without its variation selector', () => {
@@ -158,17 +175,24 @@ describe('emojis', () => {
 		expect(new EmojiLens({ exclude: [] }).emojis.map(({ emoji }) => emoji)).toEqual(Object.keys(emojilib));
 	});
 
-	it('has names with spaces, not the underscores of emojilib', () => {
-		expect(new EmojiLens().findByEmoji('😀')?.name).toBe('grinning face');
+	it('has the official names, with straight quotes', () => {
+		const lens = new EmojiLens();
+		expect(lens.findByEmoji('😀')?.name).toBe('grinning face');
+		expect(lens.findByEmoji('👡')?.name).toBe("woman's sandal");
+		expect(lens.findByEmoji('🈁')?.name).toBe('Japanese "here" button');
 	});
 
-	// if this fails after updating emojilib, add the new ones to FIXED_NAMES
+	// if this fails, update both packages to versions with the same emojis
+	it('has the same emojis in emojilib and unicode-emoji-json', () => {
+		expect(Object.keys(emojilib).sort()).toEqual(Object.keys(unicodeEmojis).sort());
+	});
+
 	it('has no repeated names', () => {
 		const names = new EmojiLens({ exclude: [] }).emojis.map(({ name }) => name.toLowerCase());
 		expect(names.filter((name, index) => names.indexOf(name) !== index)).toEqual([]);
 	});
 
-	it('keeps the original name as a keyword when it is fixed', () => {
+	it('keeps outdated names from emojilib as keywords', () => {
 		expect(new EmojiLens().findByEmoji('🤵')?.name).toBe('person in tuxedo');
 		expect(search('man in tuxedo', { limit: 1 })).toEqual(['🤵']);
 	});

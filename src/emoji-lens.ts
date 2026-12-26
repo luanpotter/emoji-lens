@@ -2,19 +2,20 @@ import { matchSorter, rankings } from 'match-sorter';
 
 import { EmojiFilters, type EmojiFilter } from './emoji-filters.js';
 import type { Emoji, EmojiString } from './emoji.js';
-import { EMOJILIB_EMOJIS } from './emojilib.js';
 import { toEmoji, toEntry, toKey, type Entry } from './entry.js';
 import { DEFAULT_EXTRAS } from './extra-keywords.js';
 import { findByName } from './find-by-name.js';
+import { toSearchText } from './search-text.js';
+import { UPSTREAM_EMOJIS } from './upstream.js';
 
 /** How to customize the list of an {@link EmojiLens}. */
 export interface EmojiLensOptions {
 	/**
-	 * Which emojis from the emojilib list to leave out.
+	 * Which emojis from the full list to leave out.
 	 * Defaults to all of {@link EmojiFilters}; pass `[]` to keep everything.
 	 */
 	exclude?: EmojiFilter[];
-	/** Names, by emoji. Registers or overrides emojis from the emojilib list, even if excluded. */
+	/** Names, by emoji. Registers or overrides emojis from the full list, even if excluded. */
 	overrides?: Record<EmojiString, string>;
 	/**
 	 * Keywords to add, by emoji, including any in `overrides`.
@@ -41,9 +42,9 @@ export interface SearchOptions {
 
 /**
  * Earlier keys win when two emojis match equally well.
- * `nameWords` puts a whole word in the name above an equal match in the keywords, e.g. 🌲 above 🍃 for "tree".
+ * `searchNameWords` puts a whole word in the name above an equal match in the keywords, e.g. 🌲 above 🍃 for "tree".
  */
-const SEARCH_KEYS = ['key', 'name', 'nameWords', 'keywords'] satisfies (keyof Entry)[];
+const SEARCH_KEYS = ['key', 'searchName', 'searchNameWords', 'searchKeywords'] satisfies (keyof Entry)[];
 
 /**
  * A searchable list of emojis.
@@ -68,7 +69,7 @@ export class EmojiLens {
 		this.defaultLimit = defaultLimit;
 
 		const extras = useDefaultExtras ? DEFAULT_EXTRAS : {};
-		const entries = EMOJILIB_EMOJIS.filter(({ emoji }) => !exclude.some(isExcluded => isExcluded(emoji)))
+		const entries = UPSTREAM_EMOJIS.filter(({ emoji }) => !exclude.some(isExcluded => isExcluded(emoji)))
 			.map(source => ({ ...source, keywords: [...source.keywords, ...(extras[source.emoji] ?? [])] }))
 			.map(toEntry);
 		this.entries = new Map(entries.map(entry => [entry.key, entry]));
@@ -92,9 +93,12 @@ export class EmojiLens {
 		return [...this.entries.values()].map(toEmoji);
 	}
 
-	/** Finds emojis by name, keyword, or the emoji itself, best matches first. An empty query finds nothing. */
+	/**
+	 * Finds emojis by name, keyword, or the emoji itself, best matches first. Ignores case and punctuation.
+	 * An empty query finds nothing.
+	 */
 	search(query: string, { limit = this.defaultLimit }: SearchOptions = {}): Emoji[] {
-		const text = toKey(query);
+		const text = toSearchText(toKey(query));
 		if (!text) {
 			return [];
 		}

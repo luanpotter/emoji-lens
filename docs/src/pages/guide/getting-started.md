@@ -39,7 +39,7 @@ lens.search('skul'); // 💀 first
 lens.search('🛡️'); // 🛡️
 ```
 
-- Case-insensitive, prefix matching, no typo-tolerance.
+- Ignores case and punctuation; prefix matches with no typo-tolerance.
 - Sorted by best match; names are stronger than keywords.
 
 Each result is an object with the `emoji`, `name`, and `keywords`.
@@ -63,8 +63,7 @@ lens.findByName('dodo')?.emoji;
 ```
 
 `findByName` needs the whole name, and throws if several emojis share it. That can only happen if you
-[override some of them](../customizing/#overrides). EmojiLens fixes some duplicated names from `emojilib`
-out-of-the-box.
+[override some of them](../customizing/#overrides).
 
 ## List
 

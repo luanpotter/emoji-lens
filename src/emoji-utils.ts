@@ -1,6 +1,6 @@
 import type { EmojiString } from './emoji.js';
-import { EMOJILIB_EMOJIS } from './emojilib.js';
 import { findByName } from './find-by-name.js';
+import { UPSTREAM_EMOJIS } from './upstream.js';
 
 /** Invisible characters that pick between the text and color versions of a symbol. */
 const VARIATION_SELECTORS = /\p{Variation_Selector}/gu;
@@ -10,7 +10,7 @@ export const EmojiUtils = {
 	/**
 	 * Returns the emoji with that exact name, ignoring case. Throws if there is none.
 	 *
-	 * Looks through the whole emojilib list, including what a lens excludes by default. Meant for writing the options of
+	 * Looks through the full list, including what a lens excludes by default. Meant for writing the options of
 	 * a lens with names instead of emojis.
 	 *
 	 * @example
@@ -19,7 +19,7 @@ export const EmojiUtils = {
 	 * ```
 	 */
 	byName: (name: string): EmojiString => {
-		const match = findByName(EMOJILIB_EMOJIS, name);
+		const match = findByName(UPSTREAM_EMOJIS, name);
 		if (!match) {
 			throw new Error(`No emoji is named '${name}'`);
 		}
