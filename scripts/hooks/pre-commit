@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if ! mise run check; then
+	echo "❌ Commit blocked. To fix what can be fixed: mise run check --fix"
+	exit 1
+fi

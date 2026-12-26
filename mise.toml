@@ -5,6 +5,10 @@ bun = "1.5.0"
 description = "Install dependencies"
 run = "bun install"
 
+[tasks.hooks]
+description = "Set up the git hooks, once per clone"
+run = "git config core.hooksPath scripts/hooks"
+
 [tasks.build]
 description = "Install dependencies and build project"
 depends = ["install"]
