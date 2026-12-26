@@ -1,0 +1,13 @@
+---
+import { getEntry, render } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+
+const frontmatter = { title: 'Reference', description: 'Complete API reference for emoji-lens.' };
+
+const { Content, headings } = await render((await getEntry('reference', 'reference'))!);
+---
+
+<Layout frontmatter={frontmatter} headings={headings}>
+	<p>{frontmatter.description}</p>
+	<Content />
+</Layout>

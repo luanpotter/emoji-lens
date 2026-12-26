@@ -21,10 +21,13 @@ const GUIDE_PAGES = [
 	{ href: `${GUIDE}customizing/`, name: 'customizing' },
 ];
 
+const REFERENCE = `${BASE}reference/`;
 const ABOUT = `${BASE}about/`;
 
 const path = Astro.url.pathname;
 const isGuide = path.startsWith(GUIDE);
+const isReference = path === REFERENCE;
+const navPages = isGuide ? GUIDE_PAGES : isReference ? [{ href: REFERENCE, name: 'reference' }] : [];
 
 // search results link to pages with a query, a hash, or neither
 const labelCurrentPage = `
@@ -53,6 +56,7 @@ const labelCurrentPage = `
 			<menu>
 				<a href={BASE} class:list={{ active: path === BASE }}><span>emoji-lens</span></a>
 				<a href={GUIDE_PAGES[0].href} class:list={{ active: isGuide }}><span>guide</span></a>
+				<a href={REFERENCE} class:list={{ active: isReference }}><span>reference</span></a>
 				<a href={ABOUT} class:list={{ active: path === ABOUT }}><span>about</span></a>
 				<a href="https://github.com/luanpotter/emoji-lens"><GitHub aria-hidden="true" /> <span>github</span></a>
 				<a href="https://www.npmjs.com/package/emoji-lens"><Npm aria-hidden="true" /> <span>npm</span></a>
@@ -60,16 +64,16 @@ const labelCurrentPage = `
 			</menu>
 			<div class="columns">
 				{
-					isGuide && (
+					navPages.length > 0 && (
 						<nav>
-							{GUIDE_PAGES.map(({ href, name }) => (
+							{navPages.map(({ href, name }) => (
 								<>
 									<a href={href} class:list={{ active: href === path }}>
 										{name}
 									</a>
 									{href === path && sections.map(({ slug, text }) => (
 										<a href={`#${slug}`} class="section">
-											{text.toLowerCase()}
+											{isReference ? text : text.toLowerCase()}
 										</a>
 									))}
 								</>

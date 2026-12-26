@@ -116,6 +116,11 @@ h2 {
 	margin-top: 16px;
 }
 
+h3 {
+	font-size: 1rem;
+	margin-top: 8px;
+}
+
 strong {
 	/* the font has no real bold, so the weight alone is hard to see */
 	color: #fff;
