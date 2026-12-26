@@ -33,7 +33,8 @@ const dir = await mkdtemp(join(tmpdir(), 'emoji-lens-'));
 try {
 	await $`bun run build`.cwd(ROOT);
 	await $`bunx publint --strict`.cwd(ROOT);
-	await $`npm pack --ignore-scripts --pack-destination ${dir}`.cwd(ROOT);
+	// quiet, as it prints the current version, which is confusing during a release
+	await $`npm pack --ignore-scripts --pack-destination ${dir}`.cwd(ROOT).quiet();
 	const [tarball] = [...new Bun.Glob('*.tgz').scanSync(dir)];
 
 	await Bun.write(join(dir, 'package.json'), JSON.stringify({ name: 'consumer', private: true, type: 'module' }));
