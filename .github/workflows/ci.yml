@@ -23,3 +23,6 @@ jobs:
 
       - name: Run all checks
         run: mise run check
+
+      - name: Check the package
+        run: mise run check:package
