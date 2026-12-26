@@ -16,7 +16,7 @@
 		"type": "git",
 		"url": "git+https://github.com/luanpotter/emoji-lens.git"
 	},
-	"homepage": "https://luanpotter.github.io/emoji-lens/",
+	"homepage": "https://github.com/luanpotter/emoji-lens#readme",
 	"bugs": "https://github.com/luanpotter/emoji-lens/issues",
 	"type": "module",
 	"sideEffects": false,
