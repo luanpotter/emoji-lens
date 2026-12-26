@@ -1,0 +1,68 @@
+{
+	"name": "emoji-lens",
+	"version": "0.1.0",
+	"description": "Type-safe and customizable emoji search by keyword engine, using emojilib and match-sorter.",
+	"keywords": [
+		"emoji",
+		"search",
+		"emojilib",
+		"match-sorter",
+		"keywords",
+		"picker",
+		"typescript"
+	],
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/luanpotter/emoji-lens.git"
+	},
+	"homepage": "https://luanpotter.github.io/emoji-lens/",
+	"bugs": "https://github.com/luanpotter/emoji-lens/issues",
+	"type": "module",
+	"sideEffects": false,
+	"engines": {
+		"node": ">=22"
+	},
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.js"
+		}
+	},
+	"types": "./dist/index.d.ts",
+	"files": [
+		"dist",
+		"src",
+		"!src/**/*.test.ts"
+	],
+	"scripts": {
+		"build": "rm -rf dist/ && tsc --project tsconfig.build.json",
+		"test": "vitest run",
+		"lint": "bun lint --max-warnings 0",
+		"lint:fix": "bun run lint --fix",
+		"type-check": "tsc",
+		"prettier:check": "prettier --check . --ignore-path .gitignore",
+		"prettier:fix": "prettier --write . --ignore-path .gitignore",
+		"markdown": "markdownlint '**/*.md' --config .github/markdownlint.json --ignore-path .gitignore --ignore node_modules",
+		"markdown:fix": "bun run markdown --fix",
+		"prepack": "bun run build"
+	},
+	"prettier": {
+		"singleQuote": true,
+		"printWidth": 120,
+		"arrowParens": "avoid",
+		"proseWrap": "always"
+	},
+	"dependencies": {
+		"emojilib": "^4.0.3",
+		"match-sorter": "^8.4.3"
+	},
+	"devDependencies": {
+		"@types/bun": "latest",
+		"markdownlint-cli": "^0.50.1",
+		"prettier": "^3.10.3",
+		"publint": "^0.3.25",
+		"typescript": "^7.1.2",
+		"vitest": "^5.1.2"
+	}
+}

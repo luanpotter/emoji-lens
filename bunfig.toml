@@ -1,0 +1,10 @@
+[lint]
+ignorePatterns = ["dist/"]
+
+# all recommended rules are on by default
+[lint.rules]
+"@typescript-eslint/no-floating-promises" = "error"
+"@typescript-eslint/no-require-imports" = "error"
+"@typescript-eslint/no-unnecessary-type-assertion" = "error"
+"import/no-duplicates" = ["error", { considerQueryString = true }]
+"import/order" = "error"
