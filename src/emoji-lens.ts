@@ -1,16 +1,22 @@
 import { matchSorter, rankings } from 'match-sorter';
 
+import { EmojiFilters, type EmojiFilter } from './emoji-filters.js';
 import type { Emoji, EmojiString } from './emoji.js';
 import { EMOJILIB_EMOJIS } from './emojilib.js';
 import { toEmoji, toEntry, toKey, type Entry } from './entry.js';
 
 /** How to customize the list of an {@link EmojiLens}. */
 export interface EmojiLensOptions {
-	/** Names, by emoji. Registers or overrides emojis from the emojilib list. */
+	/**
+	 * Which emojis from the emojilib list to leave out.
+	 * Defaults to all of {@link EmojiFilters}; pass `[]` to keep everything.
+	 */
+	exclude?: EmojiFilter[];
+	/** Names, by emoji. Registers or overrides emojis from the emojilib list, even if excluded. */
 	overrides?: Record<EmojiString, string>;
 	/**
 	 * Keywords to add, by emoji, including any in `overrides`.
-	 * Throws if an emoji is not registered.
+	 * Throws if an emoji is not registered, or is excluded.
 	 */
 	extraKeywords?: Record<EmojiString, string[]>;
 	/**
@@ -45,9 +51,16 @@ export class EmojiLens {
 	private readonly entries: Map<string, Entry>;
 	private readonly defaultLimit: number;
 
-	constructor({ overrides = {}, extraKeywords = {}, defaultLimit = 10 }: EmojiLensOptions = {}) {
+	constructor({
+		exclude = Object.values(EmojiFilters),
+		overrides = {},
+		extraKeywords = {},
+		defaultLimit = 10,
+	}: EmojiLensOptions = {}) {
 		this.defaultLimit = defaultLimit;
-		this.entries = new Map(EMOJILIB_EMOJIS.map(toEntry).map(entry => [entry.key, entry]));
+
+		const included = EMOJILIB_EMOJIS.filter(({ emoji }) => !exclude.some(isExcluded => isExcluded(emoji)));
+		this.entries = new Map(included.map(toEntry).map(entry => [entry.key, entry]));
 
 		for (const [emoji, name] of Object.entries(overrides)) {
 			const entry = toEntry({ emoji, keywords: [], ...this.find(emoji), name });
@@ -57,7 +70,7 @@ export class EmojiLens {
 		for (const [emoji, keywords] of Object.entries(extraKeywords)) {
 			const entry = this.entries.get(toKey(emoji));
 			if (!entry) {
-				throw new Error(`Cannot add keywords to unknown emoji '${emoji}'. To register it, use overrides.`);
+				throw new Error(`Cannot add keywords to unknown or excluded emoji '${emoji}'. To register it, use overrides.`);
 			}
 			this.entries.set(entry.key, toEntry({ ...entry, keywords: [...entry.keywords, ...keywords] }));
 		}

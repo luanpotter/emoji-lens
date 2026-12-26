@@ -1,7 +1,7 @@
 import emojilib from 'emojilib/dist/emoji-en-US.json' with { type: 'json' };
 import { describe, expect, it } from 'vitest';
 
-import { EmojiLens, type EmojiLensOptions, type SearchOptions } from '../src/index.js';
+import { EmojiFilters, EmojiLens, type EmojiLensOptions, type SearchOptions } from '../src/index.js';
 
 const search = (query: string, options?: SearchOptions, lensOptions?: EmojiLensOptions): string[] => {
 	return new EmojiLens(lensOptions).search(query, options).map(({ emoji }) => emoji);
@@ -39,6 +39,28 @@ describe('search', () => {
 	});
 });
 
+describe('exclude', () => {
+	it('leaves out flags, gendered variations and families by default', () => {
+		const lens = new EmojiLens();
+		expect(['🇧🇷', '🧙‍♀️', '🧑‍🧑‍🧒'].filter(emoji => lens.find(emoji))).toEqual([]);
+		expect(['🏁', '🧙', '🧑‍🤝‍🧑'].filter(emoji => !lens.find(emoji))).toEqual([]);
+	});
+
+	it('keeps the generic family', () => {
+		expect(search('family')).toEqual(['👪']);
+	});
+
+	it('only leaves out what was asked for', () => {
+		const lens = new EmojiLens({ exclude: [EmojiFilters.families, emoji => emoji === '🧙'] });
+		expect(['🧑‍🧑‍🧒', '🧙'].filter(emoji => lens.find(emoji))).toEqual([]);
+		expect(['🇧🇷', '🧙‍♀️'].filter(emoji => !lens.find(emoji))).toEqual([]);
+	});
+
+	it('does not apply to overrides', () => {
+		expect(new EmojiLens({ overrides: { '🇧🇷': 'brazil' } }).find('🇧🇷')?.name).toBe('brazil');
+	});
+});
+
 describe('extraKeywords', () => {
 	it('adds keywords, keeping the name and the other keywords', () => {
 		const lens = new EmojiLens({ extraKeywords: { '🦤': ['kiwi bird'] } });
@@ -60,8 +82,8 @@ describe('extraKeywords', () => {
 		expect(lens.search('SNAKE_CASE', { limit: 1 })).toEqual([lens.find('🐍')]);
 	});
 
-	it('throws for an emoji that is not registered', () => {
-		expect(() => new EmojiLens({ extraKeywords: { '🐉‍🔥': ['boss'] } })).toThrow("unknown emoji '🐉‍🔥'");
+	it.each(['🐉‍🔥', '🇧🇷'])('throws for %s, which is unknown or excluded', emoji => {
+		expect(() => new EmojiLens({ extraKeywords: { [emoji]: ['boss'] } })).toThrow(`excluded emoji '${emoji}'`);
 	});
 });
 
@@ -96,8 +118,8 @@ describe('find', () => {
 });
 
 describe('emojis', () => {
-	it('has everything in emojilib', () => {
-		expect(new EmojiLens().emojis.map(({ emoji }) => emoji)).toEqual(Object.keys(emojilib));
+	it('has everything in emojilib if nothing is excluded', () => {
+		expect(new EmojiLens({ exclude: [] }).emojis.map(({ emoji }) => emoji)).toEqual(Object.keys(emojilib));
 	});
 
 	it('has names with spaces, not the underscores of emojilib', () => {
