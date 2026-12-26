@@ -1,12 +1,30 @@
 import {
 	Application,
+	Converter,
 	ReflectionKind,
 	type Comment,
 	type CommentDisplayPart,
+	type Context,
 	type DeclarationReflection,
 	type ParameterReflection,
 	type SignatureReflection,
 } from 'typedoc';
+import type { Node, TypeNode } from 'typescript';
+
+type Typed = DeclarationReflection | ParameterReflection | SignatureReflection;
+
+/** Types as written in the code. TypeDoc's own lose the aliases of simple types, e.g. `string` for `EmojiString`. */
+const writtenTypes = new WeakMap<Typed, string>();
+
+const rememberType = (context: Context, item: Typed, node?: Node) => {
+	const declaration = node ?? context.getSymbolFromReflection(item)?.valueDeclaration;
+	const type = (declaration as { type?: TypeNode } | undefined)?.type;
+	if (type) {
+		writtenTypes.set(item, type.getText());
+	}
+};
+
+const typeOf = (item: Typed): string => writtenTypes.get(item) ?? String(item.type);
 
 /**
  * Writes the API reference as Markdown, from the types and comments of the library.
@@ -21,6 +39,10 @@ export const writeReference = async (): Promise<string> => {
 		sort: ['kind', 'source-order'],
 		kindSortOrder: ['Class', 'Variable', 'Interface', 'TypeAlias', 'Constructor', 'Property', 'Accessor', 'Method'],
 	});
+	app.converter.on(Converter.EVENT_CREATE_DECLARATION, rememberType);
+	app.converter.on(Converter.EVENT_CREATE_SIGNATURE, rememberType);
+	app.converter.on(Converter.EVENT_CREATE_PARAMETER, rememberType);
+
 	const project = await app.convert();
 	if (project) {
 		app.validate(project);
@@ -58,31 +80,33 @@ const signatureOfExport = (item: DeclarationReflection): string => {
 			return `new ${item.name}(${writeParameters(constructor?.signatures?.[0])})`;
 		}
 		case ReflectionKind.TypeAlias:
-			return `type ${item.name} = ${item.type}`;
+			return `type ${item.name} = ${typeOf(item)}`;
 		default:
 			// its members have their own
 			return '';
 	}
 };
 
-const signatureOf = ({ name, flags, type, signatures, getSignature }: DeclarationReflection): string => {
+const signatureOf = (item: DeclarationReflection): string => {
+	const { name, flags, type, signatures, getSignature } = item;
 	const [method] = signatures ?? (type?.type === 'reflection' ? type.declaration.signatures : undefined) ?? [];
 	if (method) {
-		return `${name}(${writeParameters(method)}): ${method.type}`;
+		return `${name}(${writeParameters(method)}): ${typeOf(method)}`;
 	}
 	if (getSignature) {
-		return `readonly ${name}: ${getSignature.type}`;
+		return `readonly ${name}: ${typeOf(getSignature)}`;
 	}
-	return `${name}${flags.isOptional ? '?' : ''}: ${type}`;
+	return `${name}${flags.isOptional ? '?' : ''}: ${typeOf(item)}`;
 };
 
 const writeParameters = (signature?: SignatureReflection): string =>
 	(signature?.parameters ?? []).map(writeParameter).join(', ');
 
-const writeParameter = ({ name, flags, type, defaultValue }: ParameterReflection): string => {
+const writeParameter = (item: ParameterReflection): string => {
+	const { name, flags, defaultValue } = item;
 	const isOptional = flags.isOptional || defaultValue !== undefined;
 	// TypeDoc's name for parameters that are destructured right away
-	return `${name === '__namedParameters' ? 'options' : name}${isOptional ? '?' : ''}: ${type}`;
+	return `${name === '__namedParameters' ? 'options' : name}${isOptional ? '?' : ''}: ${typeOf(item)}`;
 };
 
 const writeCode = (code: string): string => (code ? `\`\`\`ts\n${code}\n\`\`\`` : '');

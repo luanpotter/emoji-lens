@@ -15,7 +15,7 @@ const FAMILY =
 
 /**
  * Default, disjoint groups of emojis to leave out, for {@link EmojiLensOptions.exclude}.
- * You can use or disable these or create your own filters; the defaults avoid clutter of many nearly identical variations on the picker.
+ * You can use or disable these or create your own filters; the defaults avoid clutter of many nearly identical variations in the results.
  */
 export const EmojiFilters = {
 	/**
