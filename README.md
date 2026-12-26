@@ -8,7 +8,7 @@
 [![types](https://img.shields.io/npm/types/emoji-lens?style=flat-square)](https://www.npmjs.com/package/emoji-lens)
 [![license](https://img.shields.io/npm/l/emoji-lens?style=flat-square)](LICENSE)
 [![npm](https://img.shields.io/npm/v/emoji-lens?style=flat-square)](https://www.npmjs.com/package/emoji-lens)
-[![docs](https://img.shields.io/badge/docs-luan.xyz%2Fprojects%2Femoji--lens-blue?style=flat-square)](https://luan.xyz/projects/emoji-lens/)
+[![docs](https://img.shields.io/badge/docs-luan.xyz-blue?style=flat-square)](https://luan.xyz/projects/emoji-lens/)
 
 Type-safe and customizable emoji search by keyword engine, using [emojilib](https://github.com/muan/emojilib) and
 [match-sorter](https://github.com/kentcdodds/match-sorter).
