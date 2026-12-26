@@ -24,3 +24,8 @@ run = "bash scripts/check.sh"
 description = "Install and check that the packed library works in an empty project"
 depends = ["install"]
 run = "bun run check:package"
+
+[tasks.release]
+description = "Release a new version, e.g. mise run release 0.1.1"
+depends = ["install"]
+run = "bash scripts/release.sh"
