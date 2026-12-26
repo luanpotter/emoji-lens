@@ -21,7 +21,7 @@
 	"type": "module",
 	"sideEffects": false,
 	"engines": {
-		"node": ">=22"
+		"node": ">=24"
 	},
 	"exports": {
 		".": {
@@ -45,6 +45,7 @@
 		"markdown": "markdownlint '**/*.md' --config .github/markdownlint.json --ignore-path .gitignore --ignore node_modules",
 		"markdown:fix": "bun run markdown --fix",
 		"no-yaml": "! find . -name node_modules -prune -o -name '*.yaml' -print | grep .",
+		"examples": "bun scripts/check-examples.ts",
 		"check:package": "bun scripts/check-package.ts",
 		"prepack": "bun run build"
 	},

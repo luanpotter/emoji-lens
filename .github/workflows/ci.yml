@@ -26,3 +26,9 @@ jobs:
 
       - name: Check the package
         run: mise run check:package
+
+      # the oldest version that package.json supports; everything else runs on the one in mise.toml
+      - name: Check the package on Node 24
+        run: mise run check:package
+        env:
+          MISE_NODE_VERSION: '24'
