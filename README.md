@@ -21,8 +21,11 @@ import { EmojiLens } from 'emoji-lens';
 
 const lens = new EmojiLens();
 
-lens.search('tree', { limit: 3 }).map(({ emoji }) => emoji); // ['🌲', '🌳', '🌴']
-lens.find('🌲')?.name; // 'evergreen tree'
+lens.search('tree', { limit: 3 }).map(({ emoji }) => emoji);
+// > ['🌲', '🌳', '🌴']
+
+lens.find('🌲')?.name;
+// > 'evergreen tree'
 ```
 
 ## Customize
