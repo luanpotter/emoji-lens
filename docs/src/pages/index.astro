@@ -33,6 +33,7 @@ lens.search('tree', { limit: 3 }).map(({ emoji }) => emoji);
 ---
 
 <Layout frontmatter={frontmatter}>
+	<img slot="logo" class="logo" src="logo.svg" alt="" />
 	<Fragment slot="title"><TypeScript style="color: #3178c6" /> {frontmatter.title}</Fragment>
 
 	<p>

@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/luanpotter/emoji-lens/main/docs/public/logo.svg" alt="" width="160" />
+</p>
+
 # emoji-lens
 
 [![CI](https://img.shields.io/github/actions/workflow/status/luanpotter/emoji-lens/ci.yml?branch=main&label=CI&style=flat-square)](https://github.com/luanpotter/emoji-lens/actions/workflows/ci.yml?query=branch%3Amain)
