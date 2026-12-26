@@ -3,6 +3,7 @@ import emojilib from 'emojilib/dist/emoji-en-US.json' with { type: 'json' };
 import unicodeEmojis from 'unicode-emoji-json/data-by-emoji.json' with { type: 'json' };
 
 import type { Emoji, EmojiString } from './emoji.js';
+import { hasWords } from './search-text.js';
 
 /** The official name of each emoji. The slug, e.g. `woman_s_sandal`, is only to recognize it in emojilib. */
 const UNICODE_NAMES: Record<EmojiString, { name: string; slug: string }> = unicodeEmojis;
@@ -24,7 +25,8 @@ const toEmoji = ([emoji, [emojilibName = '', ...keywords]]: [string, string[]]):
 	};
 };
 
-const withSpaces = (word: string): string => word.replaceAll('_', ' ').trim();
+/** Some words are slugs, e.g. `outer_space`. */
+const withSpaces = (word: string): string => (hasWords(word) ? word.replaceAll('_', ' ').trim() : word);
 
 /** The original list, before a lens customizes it. */
 export const UPSTREAM_EMOJIS = Object.entries<string[]>(emojilib).map(toEmoji);

@@ -3,6 +3,7 @@ import unicodeEmojis from 'unicode-emoji-json/data-by-emoji.json' with { type: '
 import { describe, expect, it } from 'vitest';
 
 import { EmojiFilters, EmojiLens, type EmojiLensOptions, type SearchOptions } from '../src/index.js';
+import { hasWords } from '../src/search-text.js';
 
 const search = (query: string, options?: SearchOptions, lensOptions?: EmojiLensOptions): string[] => {
 	return new EmojiLens(lensOptions).search(query, options).map(({ emoji }) => emoji);
@@ -33,10 +34,22 @@ describe('search', () => {
 		expect(search('mrs claus', { limit: 1 })).toEqual(['🤶']);
 	});
 
-	it('finds emoticons and symbols, where punctuation matters', () => {
-		expect(search(":'(", { limit: 1 })).toEqual(['😢']);
-		expect(search('+1', { limit: 1 })).toEqual(['👍']);
-		expect(search('keycap *', { limit: 1 })).toEqual(['*️⃣']);
+	it('keeps the punctuation of emoticons and symbols', () => {
+		expect(search(':D')).toEqual(['😀', '😃', '😄']);
+		expect(search('+1')).toEqual(['👍']);
+		expect(search('keycap *')).toEqual(['*️⃣']);
+	});
+
+	it('finds every emoticon in emojilib, as written', () => {
+		const lens = new EmojiLens({ exclude: [] });
+		const emoticons = Object.entries<string[]>(emojilib).flatMap(([emoji, words]) =>
+			words.filter(word => !hasWords(word)).map(word => ({ emoji, word })),
+		);
+		expect(emoticons).toContainEqual({ emoji: '😑', word: '-_-' });
+		for (const { emoji, word } of emoticons) {
+			expect(lens.findByEmoji(emoji)?.keywords).toContain(word);
+			expect(lens.search(word, { limit: Infinity }).map(match => match.emoji)).toContain(emoji);
+		}
 	});
 
 	it('finds the emoji itself, with or without its variation selector', () => {
