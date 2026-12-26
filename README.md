@@ -32,7 +32,7 @@ All options are optional:
 import { EmojiFilters, EmojiLens } from 'emoji-lens';
 
 const lens = new EmojiLens({
-  // what to leave out; by default, flags, gendered variations and families
+  // what to leave out; by default, flags and variations
   exclude: [EmojiFilters.flags],
   // register new emojis, or rename existing ones
   overrides: { '🐉‍🔥': 'fire dragon' },
