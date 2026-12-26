@@ -101,6 +101,12 @@ svg {
 	vertical-align: -0.1em;
 }
 
+/* the badges; their own size is too small next to the text */
+img {
+	height: 1.5rem;
+	vertical-align: middle;
+}
+
 h2 {
 	margin-top: 16px;
 }
