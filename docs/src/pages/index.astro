@@ -48,6 +48,10 @@ lens.search('tree', { limit: 3 }).map(({ emoji }) => emoji);
 
 	<p>{frontmatter.description}</p>
 
+	<h2 id="demo">Demo</h2>
+	<input id="demo-query" type="search" value="tree" placeholder="Search emojis" aria-label="Search emojis" />
+	<ul id="demo-results" class="emojis" aria-live="polite"></ul>
+
 	<h2 id="usage">Usage</h2>
 	<Code code={USAGE} lang="ts" theme="gruvbox-dark-hard" />
 
@@ -70,3 +74,30 @@ lens.search('tree', { limit: 3 }).map(({ emoji }) => emoji);
 		<a href={NPM} class="button"><Npm aria-hidden="true" /> npm</a>
 	</div>
 </Layout>
+
+<script>
+	import { EmojiLens, type Emoji } from 'emoji-lens';
+
+	const lens = new EmojiLens();
+	const query = document.querySelector<HTMLInputElement>('#demo-query')!;
+	const results = document.querySelector('#demo-results')!;
+
+	const toItem = ({ emoji, name }: Emoji) => {
+		const item = document.createElement('li');
+		const symbol = document.createElement('span');
+		symbol.textContent = emoji;
+		item.append(symbol, name);
+		return item;
+	};
+
+	const showResults = () => {
+		const emojis = lens.search(query.value);
+		results.replaceChildren(...emojis.map(toItem));
+		if (!emojis.length && query.value.trim()) {
+			results.textContent = 'No emojis found';
+		}
+	};
+
+	query.addEventListener('input', showResults);
+	showResults();
+</script>

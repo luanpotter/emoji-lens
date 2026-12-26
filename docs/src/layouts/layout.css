@@ -150,6 +150,28 @@ th {
 	background: var(--bg);
 }
 
+.emojis {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+	align-content: start;
+	gap: 8px;
+	/* room for two rows, so that the page doesn't jump while typing, at least on wide screens */
+	min-height: 6.5rem;
+	padding: 0;
+	list-style: none;
+	text-align: left;
+}
+
+.emojis li {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.emojis span {
+	font-size: 1.5rem;
+}
+
 .buttons {
 	display: flex;
 	flex-wrap: wrap;

@@ -26,7 +26,8 @@ depends = ["install"]
 run = "bun run check:package"
 
 [tasks."docs:install"]
-description = "Install the dependencies of the docs site"
+description = "Install the dependencies of the docs site, and of the library, which its demo uses"
+depends = ["install"]
 dir = "docs"
 run = "bun install"
 

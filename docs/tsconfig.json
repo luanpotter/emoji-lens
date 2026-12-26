@@ -1,5 +1,9 @@
 {
 	"extends": "astro/tsconfigs/strict",
+	"compilerOptions": {
+		// the demo uses the library from this repo, instead of the published one
+		"paths": { "emoji-lens": ["../src/index.ts"] }
+	},
 	"include": [".astro/types.d.ts", "**/*"],
 	"exclude": ["dist"]
 }

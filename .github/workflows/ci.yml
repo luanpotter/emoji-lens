@@ -17,12 +17,17 @@ jobs:
       # installs the tools pinned in mise.toml
       - uses: jdx/mise-action@v5
 
-      # fails if bun.lock is out of date, instead of updating it
+      # fails if a bun.lock is out of date, instead of updating it
       - name: Install dependencies
-        run: bun install --frozen-lockfile
+        run: |
+          bun install --frozen-lockfile
+          bun install --frozen-lockfile --cwd docs
 
       - name: Run all checks
         run: mise run check
+
+      - name: Build the docs
+        run: mise run docs:build
 
       - name: Check the package
         run: mise run check:package
