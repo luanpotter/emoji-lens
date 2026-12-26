@@ -1,0 +1,27 @@
+---
+import { version } from '../../../package.json';
+import Layout from '../layouts/Layout.astro';
+
+const frontmatter = { title: 'About', description: 'The version and credits of emoji-lens.' };
+---
+
+<Layout frontmatter={frontmatter}>
+	<p>
+		These docs were built from emoji-lens
+		<a href={`https://www.npmjs.com/package/emoji-lens/v/${version}`}>{version}</a>, by
+		<a href="https://github.com/luanpotter">@luanpotter</a>. It is free and
+		<a href="https://github.com/luanpotter/emoji-lens">open source</a>.
+	</p>
+	<h2>Credits</h2>
+	<ul>
+		<li><a href="https://github.com/muan/emojilib">emojilib</a>, for the emojis, names, and keywords</li>
+		<li><a href="https://github.com/kentcdodds/match-sorter">match-sorter</a>, for the matching and sorting</li>
+		<li>
+			<a href="https://github.com/luanpotter/drop-in">drop-in</a>, for the look of this site, with the
+			<a href="https://github.com/tonsky/font-writer">Writer</a> font
+		</li>
+		<li>
+			<a href="https://astro.build">Astro</a> and <a href="https://pagefind.app">Pagefind</a>, for this site and its search
+		</li>
+	</ul>
+</Layout>

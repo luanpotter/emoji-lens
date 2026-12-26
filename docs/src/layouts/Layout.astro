@@ -1,0 +1,94 @@
+---
+import 'drop-in-css';
+import GitHub from '../icons/github.svg';
+import Npm from '../icons/npm.svg';
+import './layout.css';
+
+/** Astro passes these by itself for Markdown pages. */
+interface Props {
+	frontmatter: { title: string; description: string };
+	headings?: { depth: number; slug: string; text: string }[];
+}
+
+const { frontmatter, headings = [] } = Astro.props;
+const { title, description } = frontmatter;
+const sections = headings.filter(({ depth }) => depth === 2);
+
+const BASE = import.meta.env.BASE_URL;
+const GUIDE = `${BASE}guide/`;
+const GUIDE_PAGES = [
+	{ href: `${GUIDE}getting-started/`, name: 'getting started' },
+	{ href: `${GUIDE}customizing/`, name: 'customizing' },
+];
+
+const ABOUT = `${BASE}about/`;
+
+const path = Astro.url.pathname;
+const isGuide = path.startsWith(GUIDE);
+
+// search results link to pages with a query, a hash, or neither
+const labelCurrentPage = `
+	.pf-result-title:has(:is([href='${path}'], [href^='${path}?'], [href^='${path}#']))::after {
+		content: ' (this page)';
+		color: var(--pf-text-muted);
+	}
+`;
+---
+
+<!doctype html>
+<html lang="en" data-pf-theme="dark">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta name="description" content={description} />
+		<title>{title === 'emoji-lens' ? title : `${title} | emoji-lens`}</title>
+		<link rel="icon" type="image/svg+xml" href={`${BASE}favicon.svg`} />
+		{/* the search; Pagefind only creates these files on docs:build */}
+		<link rel="stylesheet" href={`${BASE}pagefind/pagefind-component-ui.css`} />
+		<script is:inline type="module" src={`${BASE}pagefind/pagefind-component-ui.js`}></script>
+		<style is:inline set:html={labelCurrentPage}></style>
+	</head>
+	<body>
+		<div id="root">
+			<menu>
+				<a href={BASE} class:list={{ active: path === BASE }}><span>emoji-lens</span></a>
+				<a href={GUIDE_PAGES[0].href} class:list={{ active: isGuide }}><span>guide</span></a>
+				<a href={ABOUT} class:list={{ active: path === ABOUT }}><span>about</span></a>
+				<a href="https://github.com/luanpotter/emoji-lens"><GitHub aria-hidden="true" /> <span>github</span></a>
+				<a href="https://www.npmjs.com/package/emoji-lens"><Npm aria-hidden="true" /> <span>npm</span></a>
+				<pagefind-modal-trigger></pagefind-modal-trigger>
+			</menu>
+			<div class="columns">
+				{
+					isGuide && (
+						<nav>
+							{GUIDE_PAGES.map(({ href, name }) => (
+								<>
+									<a href={href} class:list={{ active: href === path }}>
+										{name}
+									</a>
+									{href === path && sections.map(({ slug, text }) => (
+										<a href={`#${slug}`} class="section">
+											{text.toLowerCase()}
+										</a>
+									))}
+								</>
+							))}
+						</nav>
+					)
+				}
+				<main>
+					<section data-pagefind-body>
+						<h1><slot name="title">{title}</slot></h1>
+						<slot />
+					</section>
+				</main>
+			</div>
+		</div>
+		<pagefind-config highlight-param="highlight" excerpt-ellipsis="…"></pagefind-config>
+		<pagefind-modal reset-on-close></pagefind-modal>
+		<script>
+			import './search.ts';
+		</script>
+	</body>
+</html>

@@ -1,0 +1,232 @@
+/* What drop-in doesn't cover: separate frames, long pages of text, code blocks, tables, and the search. */
+
+:root {
+	/* 18px, unless changed in the browser's settings */
+	font-size: 112.5%;
+	--menu-height: 2.5rem;
+	/* keeps the menu from covering the section that a link goes to */
+	scroll-padding-top: calc(var(--menu-height) + 16px);
+}
+
+/* instead of one big frame, one each for the menu, the pages of the guide, and the content */
+#root {
+	border: none;
+	gap: 8px;
+	/* lets wide code blocks scroll, instead of stretching the page */
+	min-width: 0;
+}
+
+menu,
+nav,
+main {
+	border: 1px solid var(--text);
+}
+
+menu {
+	flex-wrap: wrap;
+	align-items: center;
+	padding: 4px 8px;
+	min-height: var(--menu-height);
+	/* stays in view while the content scrolls under it */
+	position: sticky;
+	top: 0;
+	z-index: 1;
+}
+
+.columns {
+	flex: 1;
+	display: flex;
+	gap: 8px;
+}
+
+nav {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 16px;
+	flex: 0 0 14.5rem;
+	/* stays in view too, below the menu */
+	align-self: flex-start;
+	position: sticky;
+	top: calc(var(--menu-height) + 8px);
+}
+
+nav > a {
+	text-decoration: none;
+}
+
+nav > a:hover,
+nav > a.active {
+	color: var(--accent);
+}
+
+nav > .section {
+	padding-left: 1em;
+}
+
+main {
+	flex: 1;
+	min-width: 0;
+	padding: 16px;
+}
+
+@media (max-width: 800px) {
+	menu {
+		position: static;
+	}
+
+	.columns {
+		flex-direction: column;
+	}
+
+	nav {
+		flex-basis: auto;
+		align-self: stretch;
+		position: static;
+	}
+}
+
+main > section {
+	gap: 12px;
+}
+
+h1 {
+	font-size: 1.5rem;
+}
+
+svg {
+	height: 0.9em;
+	width: 0.9em;
+	fill: currentColor;
+	vertical-align: -0.1em;
+}
+
+h2 {
+	margin-top: 16px;
+}
+
+strong {
+	/* the font has no real bold, so the weight alone is hard to see */
+	color: #fff;
+}
+
+pre,
+code {
+	font-family: inherit;
+}
+
+code {
+	font-size: 0.9em;
+}
+
+pre code {
+	font-size: 1rem;
+}
+
+table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+th,
+td {
+	border: 1px solid var(--border);
+	padding: 4px 8px;
+	text-align: left;
+}
+
+th {
+	background: var(--bg);
+}
+
+.buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+pagefind-modal-trigger {
+	margin-left: auto;
+	--pf-input-height: 28px;
+}
+
+pagefind-modal-trigger,
+pagefind-modal {
+	/* its sizes are in pixels, so they don't follow the font size of the page */
+	zoom: 1.125;
+}
+
+pagefind-modal {
+	/* these get zoomed too, so together they have to stay well below 100vh */
+	--pf-modal-top: 5vh;
+	--pf-modal-max-height: 75vh;
+	--pf-modal-max-width: 760px;
+	--pf-results-gap: 6px;
+}
+
+/* Pagefind has no variables for these, and its selectors are too specific to override without !important */
+pagefind-modal-trigger button,
+pagefind-modal button {
+	font-family: var(--font) !important;
+}
+
+/* without the clear button, Tab goes straight to the results */
+pagefind-modal .pf-input-clear,
+pagefind-modal-footer {
+	display: none !important;
+}
+
+/* only the search bar, until something is typed */
+pagefind-modal:has(input:placeholder-shown) pagefind-modal-body {
+	display: none !important;
+}
+
+pagefind-modal-header {
+	border: none !important;
+	padding: 8px !important;
+}
+
+pagefind-modal-body {
+	padding: 0 8px 8px !important;
+}
+
+pagefind-modal .pf-result {
+	gap: 4px !important;
+}
+
+pagefind-modal .pf-heading-chips {
+	gap: 4px !important;
+}
+
+pagefind-modal .pf-result-card,
+pagefind-modal .pf-heading-chip {
+	padding: 4px 8px !important;
+}
+
+pagefind-modal * {
+	border-radius: 0 !important;
+}
+
+pagefind-modal dialog {
+	border: 1px solid var(--text) !important;
+}
+
+/* what was searched for, on the page opened from the results */
+::highlight(search) {
+	background: yellow;
+	color: #000;
+}
+
+:root[data-pf-theme='dark'] {
+	--pf-font: var(--font);
+	--pf-text: var(--text);
+	--pf-text-secondary: var(--text);
+	--pf-text-muted: #999;
+	--pf-background: #000;
+	--pf-border: var(--border);
+	--pf-border-focus: var(--accent);
+	--pf-outline-focus: var(--accent);
+	--pf-hover: var(--bg);
+	--pf-mark: yellow;
+	--pf-border-radius: 0;
+}

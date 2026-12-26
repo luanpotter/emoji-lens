@@ -1,0 +1,46 @@
+---
+import { Code } from 'astro:components';
+import GitHub from '../icons/github.svg';
+import Npm from '../icons/npm.svg';
+import TypeScript from '../icons/typescript.svg';
+import Layout from '../layouts/Layout.astro';
+
+const frontmatter = { title: 'emoji-lens', description: 'Type-safe and customizable emoji search.' };
+
+const USAGE = `
+import { EmojiLens } from 'emoji-lens';
+
+const lens = new EmojiLens();
+
+lens.search('tree', { limit: 3 }).map(({ emoji }) => emoji);
+// > ['🌲', '🌳', '🌴']
+`.trim();
+---
+
+<Layout frontmatter={frontmatter}>
+	<Fragment slot="title"><TypeScript style="color: #3178c6" /> {frontmatter.title}</Fragment>
+
+	<p>{frontmatter.description}</p>
+
+	<h2 id="usage">Usage</h2>
+	<Code code={USAGE} lang="ts" theme="gruvbox-dark-hard" />
+
+	<h2 id="features">Features</h2>
+	<ul>
+		<li>
+			<strong>Finds from user queries:</strong> by name, keyword, unfinished word, or the emoji itself, sorted by relevance.
+		</li>
+		<li>
+			<strong>Customizable sources:</strong> emojilib base with fixes; add emojis and keywords, rename them, and filter.
+		</li>
+		<li><strong>No clutter:</strong> by default, no flags nor near-identical variations.</li>
+		<li><strong>Pure:</strong> no UI, so it works with any framework, or none.</li>
+	</ul>
+
+	<h2 id="getting-started">Getting Started</h2>
+	<div class="buttons">
+		<a href="guide/getting-started/" class="button accent">Read the Guide</a>
+		<a href="https://github.com/luanpotter/emoji-lens" class="button"><GitHub aria-hidden="true" /> GitHub</a>
+		<a href="https://www.npmjs.com/package/emoji-lens" class="button"><Npm aria-hidden="true" /> npm</a>
+	</div>
+</Layout>

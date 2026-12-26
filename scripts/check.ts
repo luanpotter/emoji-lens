@@ -5,7 +5,8 @@ import { join } from 'node:path';
 const ROOT = join(import.meta.dir, '..');
 
 const CHECKS = ['lint', 'type-check', 'test', 'markdown', 'prettier:check', 'no-yaml', 'examples'];
-const FIXES = ['lint:fix', 'markdown:fix', 'prettier:fix'];
+// Prettier goes before markdownlint, which can't wrap long lines itself
+const FIXES = ['lint:fix', 'prettier:fix', 'markdown:fix'];
 
 /** Runs a package.json script, printing its output only if it fails. Returns whether it passed. */
 const run = async (script: string): Promise<boolean> => {

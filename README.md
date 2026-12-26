@@ -7,6 +7,7 @@ Type-safe and customizable emoji search by keyword engine, using [emojilib](http
 
 ```bash
 npm install emoji-lens
+# or
 bun add emoji-lens
 ```
 

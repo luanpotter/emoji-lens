@@ -25,6 +25,29 @@ description = "Install and check that the packed library works in an empty proje
 depends = ["install"]
 run = "bun run check:package"
 
+[tasks."docs:install"]
+description = "Install the dependencies of the docs site"
+dir = "docs"
+run = "bun install"
+
+[tasks."docs:dev"]
+description = "Run the docs site locally, reloading on changes, but without the search"
+depends = ["docs:install"]
+dir = "docs"
+run = "bun run dev"
+
+[tasks."docs:build"]
+description = "Build the docs site into docs/dist, as static files"
+depends = ["docs:install"]
+dir = "docs"
+run = "bun run build"
+
+[tasks."docs:preview"]
+description = "Build the docs site and run it locally, search included"
+depends = ["docs:build"]
+dir = "docs"
+run = "bun run preview"
+
 [tasks.release]
 description = "Release a new version, e.g. mise run release 0.1.1"
 depends = ["install"]
