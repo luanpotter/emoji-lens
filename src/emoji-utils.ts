@@ -5,6 +5,9 @@ import { UPSTREAM_EMOJIS } from './upstream.js';
 /** Invisible characters that pick between the text and color versions of a symbol. */
 const VARIATION_SELECTORS = /\p{Variation_Selector}/gu;
 
+/** RGI is the standard list of emojis, "Recommended for General Interchange". */
+const STANDARD_EMOJI = /^\p{RGI_Emoji}$/v;
+
 /** Helpers to work with emoji strings, without needing an {@link EmojiLens}. */
 export const EmojiUtils = {
 	/**
@@ -25,6 +28,13 @@ export const EmojiUtils = {
 		}
 		return match.emoji;
 	},
+	/**
+	 * Whether the text is a single standard emoji, and nothing else.
+	 *
+	 * Rejects custom combinations such as `🐉‍🔥`, and emojis that are missing their variation selectors. Very new emojis
+	 * depend on the Unicode version of the JavaScript runtime.
+	 */
+	isEmoji: (text: string): text is EmojiString => STANDARD_EMOJI.test(text),
 	/**
 	 * Removes the invisible characters that pick between the text and color versions of an emoji.
 	 *

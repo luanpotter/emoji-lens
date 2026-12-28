@@ -23,6 +23,21 @@ describe('byName', () => {
 	});
 });
 
+describe('isEmoji', () => {
+	it.each(['🌲', '👍🏽', '🇧🇷', '🧑\u200D🌾', '#\uFE0F\u20E3', '\u{1F6E1}\uFE0F'])('accepts %s', text => {
+		expect(EmojiUtils.isEmoji(text)).toBe(true);
+	});
+
+	it.each(['', '1', '#', 'dodo', '🌲🌲', '🌲 '])('rejects %j', text => {
+		expect(EmojiUtils.isEmoji(text)).toBe(false);
+	});
+
+	it('rejects custom combinations and missing variation selectors', () => {
+		expect(EmojiUtils.isEmoji('🐉\u200D🔥')).toBe(false);
+		expect(EmojiUtils.isEmoji('\u{1F6E1}')).toBe(false);
+	});
+});
+
 describe('stripVariationSelectors', () => {
 	it('makes the text and color versions of an emoji equal', () => {
 		expect(EmojiUtils.stripVariationSelectors('\u{1F6E1}\uFE0F')).toBe('\u{1F6E1}');
